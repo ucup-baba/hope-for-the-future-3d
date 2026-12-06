@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Hope for the Future 3D</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101510"><style>html,body,#canvas{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}#hftf-rotate-overlay{position:fixed;inset:0;z-index:99999;background:rgba(7,10,16,0.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f3efe0;touch-action:auto;}#hftf-rotate-overlay.show{display:grid;}#hftf-rotate-overlay .hftf-rot-card{width:100%;max-width:390px;background:rgba(16,22,34,0.98);border:2px solid rgba(235,196,92,0.92);border-radius:14px;padding:24px 20px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,0.65);}#hftf-rotate-overlay .hftf-rot-icon{width:34px;height:56px;margin:0 auto 14px;border:3px solid #f2cb5c;border-radius:7px;position:relative;box-sizing:border-box;animation:hftfTilt 2.2s ease-in-out infinite;}#hftf-rotate-overlay .hftf-rot-icon::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:10px;height:3px;border-radius:2px;background:#f2cb5c;}@keyframes hftfTilt{0%,22%{transform:rotate(0deg);}50%,78%{transform:rotate(-90deg);}100%{transform:rotate(0deg);}}#hftf-rotate-overlay h2{margin:0 0 8px;font-size:20px;line-height:1.25;color:#ffdf78;}#hftf-rotate-overlay p{margin:0 0 16px;font-size:14px;line-height:1.45;color:#dbe4f0;}#hftf-rotate-overlay .hftf-rot-actions{display:flex;flex-direction:column;gap:10px;}#hftf-rotate-overlay .hftf-rot-btn{appearance:none;border:2px solid #5be896;background:linear-gradient(180deg,#1b4d32,#123523);color:#e9fff2;font-weight:700;font-size:15px;padding:12px 16px;border-radius:8px;cursor:pointer;}#hftf-rotate-overlay .hftf-rot-skip{appearance:none;border:1px solid rgba(168,184,208,0.45);background:rgba(20,26,38,0.85);color:#c2cede;font-weight:600;font-size:13px;padding:10px 14px;border-radius:8px;cursor:pointer;}#hftf-rotate-overlay .hftf-rot-hint{margin:10px 0 0;min-height:16px;font-size:12px;color:#ffd073;}</style><script>(function(){window.__hftfHasHtmlLandscape=true;var ua=navigator.userAgent||'';var isAndroid=/Android/i.test(ua);var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var hasCoarse=Boolean(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);function isMobileDevice(){return isAndroid||isIOS||/webOS|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)||(navigator.maxTouchPoints>0&&Math.min(window.screen.width,window.screen.height)<=1024)||hasCoarse;}var isMob=isMobileDevice();var os=isAndroid?'android':(isIOS?'ios':(isMob?'mobile':'desktop'));var cores=Number(navigator.hardwareConcurrency||4);var memGb=Number(navigator.deviceMemory||0);var nativeDpr=Number(window.devicePixelRatio||1);var gpu='';try{var tc=document.createElement('canvas');tc.width=1;tc.height=1;var gl=tc.getContext('webgl2',{failIfMajorPerformanceCaveat:false})||tc.getContext('webgl');if(gl){var dbg=gl.getExtension('WEBGL_debug_renderer_info');gpu=String(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):(gl.getParameter(gl.RENDERER)||''));var lc=gl.getExtension('WEBGL_lose_context');if(lc)lc.loseContext();}}catch(e){}var tier='high';var cap=nativeDpr;if(isMob){if((memGb>0&&memGb<=3)||cores<=4||/swiftshader|llvmpipe|mali-4|mali-t|powervr|adreno[^0-9]*5[0-9][0-9]|adreno[^0-9]*61[0-9]/i.test(gpu)){tier='ultra_low';cap=1.25;}else if((isIOS&&cores>=6)||(memGb>=8&&cores>=8&&/adreno[^0-9]*[78][0-9][0-9]|immortalis|xclipse|mali-g7[12][0-9]|apple gpu/i.test(gpu))){tier='medium';cap=1.65;}else{tier='low';cap=1.45;}if(nativeDpr>cap){try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return cap;}});}catch(e){}}}window.__hftfDeviceProfile={os:os,isMobile:isMob,cores:cores,memGb:memGb,gpu:gpu,nativeDpr:nativeDpr,cappedDpr:Math.min(nativeDpr,cap),tier:tier};var dismissed=false;var overlay=null;var hintEl=null;function isPortraitNow(){var vw=(window.visualViewport&&window.visualViewport.width)||window.innerWidth||0;var vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||0;return vh>vw*1.02;}function syncOverlay(){var port=isPortraitNow();if(!port){dismissed=false;if(hintEl)hintEl.textContent='';}if(!overlay)return;overlay.classList.toggle('show',isMobileDevice()&&port&&!dismissed);}window.__hftfRequestLandscape=function(){try{var el=document.documentElement;var req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(!document.fullscreenElement&&req){Promise.resolve(req.call(el)).catch(function(){});}if(screen.orientation&&screen.orientation.lock){Promise.resolve(screen.orientation.lock('landscape')).catch(function(){});}}catch(e){}window.setTimeout(function(){syncOverlay();if(isPortraitNow()&&hintEl){hintEl.textContent='Aktifkan Rotasi Otomatis di HP, lalu miringkan perangkat ke samping.';}},220);};function mount(){if(overlay||!document.body)return;overlay=document.createElement('div');overlay.id='hftf-rotate-overlay';overlay.innerHTML='<div class="hftf-rot-card"><div class="hftf-rot-icon"></div><h2>Putar HP ke Mode Landscape</h2><p>Putar perangkat Anda ke posisi mendatar (Landscape) agar peta 3D, pasukan RTS, dan tombol sentuh nyaman dimainkan.</p><div class="hftf-rot-actions"><button type="button" class="hftf-rot-btn">&#x26F6; Layar Penuh (Landscape)</button><button type="button" class="hftf-rot-skip">Tetap Lanjut (Portrait)</button></div><p class="hftf-rot-hint"></p></div>';hintEl=overlay.querySelector('.hftf-rot-hint');overlay.querySelector('.hftf-rot-btn').addEventListener('click',function(){window.__hftfRequestLandscape();});overlay.querySelector('.hftf-rot-skip').addEventListener('click',function(){dismissed=true;syncOverlay();});document.body.appendChild(overlay);syncOverlay();}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',mount);}else{mount();}window.addEventListener('resize',syncOverlay);window.addEventListener('orientationchange',function(){syncOverlay();window.setTimeout(syncOverlay,180);});if(window.visualViewport){window.visualViewport.addEventListener('resize',syncOverlay);}document.addEventListener('fullscreenchange',syncOverlay);})();</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2112376,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
