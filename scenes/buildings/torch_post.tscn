@@ -1,0 +1,54 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/torch_post.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/torch_post.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_post"]
+height = 2.0
+radius = 0.25
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ember"]
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 16.0
+initial_velocity_min = 0.9
+initial_velocity_max = 1.8
+gravity = Vector3(0, 0.2, 0)
+color = Color(1, 0.62, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+shading_mode = 0
+albedo_color = Color(1, 0.65, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ember"]
+material = SubResource("StandardMaterial3D_ember")
+size = Vector3(0.09, 0.11, 0.09)
+
+[node name="TorchPost" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="TorchLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.35)
+light_color = Color(1, 0.58, 0.2, 1)
+light_energy = 0.45
+omni_range = 10.5
+omni_attenuation = 1.4
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, -0.26)
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.75
+process_material = SubResource("ParticleProcessMaterial_ember")
+draw_pass_1 = SubResource("BoxMesh_ember")

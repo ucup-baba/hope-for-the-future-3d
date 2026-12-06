@@ -1,0 +1,113 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/bonfire.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/bonfire.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bonfire"]
+height = 1.2
+radius = 1.25
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fire"]
+emission_shape = 1
+emission_sphere_radius = 0.42
+direction = Vector3(0, 1, 0)
+spread = 15.0
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+gravity = Vector3(0, 0.4, 0)
+scale_min = 0.8
+scale_max = 1.7
+color = Color(1, 0.62, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fire"]
+shading_mode = 0
+albedo_color = Color(1, 0.68, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fire"]
+material = SubResource("StandardMaterial3D_fire")
+size = Vector3(0.2, 0.26, 0.2)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparks"]
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 28.0
+initial_velocity_min = 1.1
+initial_velocity_max = 2.4
+gravity = Vector3(0, 0.6, 0)
+scale_min = 0.5
+scale_max = 1.0
+color = Color(1, 0.86, 0.38, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.45, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spark"]
+material = SubResource("StandardMaterial3D_spark")
+size = Vector3(0.08, 0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhb_bg"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.08, 0.07, 0.10, 0.92)
+
+[sub_resource type="QuadMesh" id="QuadMesh_bhb_bg"]
+material = SubResource("StandardMaterial3D_bhb_bg")
+size = Vector2(2.2, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhb_fg"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.58, 0.18, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_bhb_fg"]
+material = SubResource("StandardMaterial3D_bhb_fg")
+size = Vector2(2.1, 0.14)
+
+[node name="Bonfire" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_bonfire")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="FireLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+light_color = Color(1, 0.56, 0.16, 1)
+light_energy = 2.4
+omni_range = 14.0
+omni_attenuation = 1.25
+
+[node name="FireParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 1.0
+process_material = SubResource("ParticleProcessMaterial_fire")
+draw_pass_1 = SubResource("BoxMesh_fire")
+
+[node name="RisingSparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 1.8
+process_material = SubResource("ParticleProcessMaterial_sparks")
+draw_pass_1 = SubResource("BoxMesh_spark")
+
+[node name="HealthBar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+visible = false
+
+[node name="Bg" type="MeshInstance3D" parent="HealthBar"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bhb_bg")
+
+[node name="Fill" type="MeshInstance3D" parent="HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bhb_fg")

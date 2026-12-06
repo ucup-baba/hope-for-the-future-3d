@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/hero_controller.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero_sheet.png" id="2_sheet"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.42
+height = 1.55
+
+[node name="Hero" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="Sprite" type="Sprite3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+cast_shadow = 1
+pixel_size = 0.032
+billboard = 2
+shaded = true
+double_sided = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("2_sheet")
+hframes = 4
+vframes = 3
+frame = 0

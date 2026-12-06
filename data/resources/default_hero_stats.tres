@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 120.0
+move_speed = 6.8
+attack_speed = 1.4
+attack_damage = 24.0
+crit_chance = 0.22
+crit_damage = 1.75
+armor = 6.0
+lifesteal = 0.08

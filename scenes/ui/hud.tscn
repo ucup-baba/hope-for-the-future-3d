@@ -1,0 +1,1463 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/minimap_panel.gd" id="2_minimap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.07, 0.11, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.56, 0.36, 0.90)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar"]
+content_margin_left = 9.0
+content_margin_top = 8.0
+content_margin_right = 9.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.07, 0.11, 0.95)
+border_width_left = 2
+border_color = Color(0.68, 0.58, 0.38, 0.94)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.06, 0.09, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.56, 0.36, 0.90)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.06, 0.07, 0.11, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.66, 0.44, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diamond"]
+bg_color = Color(0.09, 0.10, 0.15, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.70, 0.55, 0.92)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preview_box"]
+content_margin_left = 7.0
+content_margin_top = 6.0
+content_margin_right = 7.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.10, 0.15, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.72, 0.38, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.10, 0.07, 0.09, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.50, 0.44, 0.92)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.84, 0.22, 0.22, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bldg_fill"]
+bg_color = Color(0.28, 0.78, 0.42, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp_bg"]
+bg_color = Color(0.07, 0.09, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.38, 0.45, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp_fill"]
+bg_color = Color(0.35, 0.78, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_time_fill"]
+bg_color = Color(0.95, 0.68, 0.24, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hold_fill"]
+bg_color = Color(0.40, 0.90, 1.0, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_water_track"]
+bg_color = Color(0.09, 0.22, 0.36, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 0.78, 0.96, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopRibbon" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -288.0
+offset_bottom = 42.0
+grow_horizontal = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="Row" type="HBoxContainer" parent="Root/TopRibbon"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PhaseLabel" type="Label" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.80, 1)
+theme_override_font_sizes/font_size = 12
+text = "DAY 1 · NOMAD"
+
+[node name="TimeBar" type="ProgressBar" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_time_fill")
+value = 38.0
+show_percentage = false
+
+[node name="WavePreviewLabel" type="Label" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.48, 1)
+theme_override_font_sizes/font_size = 11
+text = "Next: Need Keep"
+
+[node name="Sep1" type="VSeparator" parent="Root/TopRibbon/Row"]
+layout_mode = 2
+
+[node name="RunesLabel" type="Label" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "0/5 Runes"
+
+[node name="EnemiesLabel" type="Label" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.50, 0.44, 1)
+theme_override_font_sizes/font_size = 12
+text = "0 Foes"
+
+[node name="KeepStatusLabel" type="Label" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.78, 0.36, 1)
+theme_override_font_sizes/font_size = 11
+text = "No Keep (Build [1])"
+horizontal_alignment = 2
+
+[node name="BuildButton" type="Button" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(74, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Bangun [B]"
+
+[node name="NextPhaseButton" type="Button" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Next [T]"
+
+[node name="LobbyButton" type="Button" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Mode/LAN"
+
+[node name="GraphicsButton" type="Button" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Grafis"
+
+[node name="DevPreviewToggle" type="Button" parent="Root/TopRibbon/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "[F1]"
+
+[node name="RightSidebar" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -278.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar")
+
+[node name="VBox" type="VBoxContainer" parent="Root/RightSidebar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MinimapFrame" type="PanelContainer" parent="Root/RightSidebar/VBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="MinimapPanel" type="Control" parent="Root/RightSidebar/VBox/MinimapFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(252, 168)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("2_minimap")
+
+[node name="ResourceGrid" type="GridContainer" parent="Root/RightSidebar/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 3
+columns = 2
+
+[node name="WoodLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.68, 0.36, 1)
+theme_override_font_sizes/font_size = 12
+text = "80 Wood"
+
+[node name="StoneLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.74, 0.85, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "25 Stone"
+horizontal_alignment = 2
+
+[node name="GoldLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.86, 0.34, 1)
+theme_override_font_sizes/font_size = 12
+text = "80 Gold"
+
+[node name="FoodLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.92, 0.44, 1)
+theme_override_font_sizes/font_size = 12
+text = "40 Food"
+horizontal_alignment = 2
+
+[node name="SupplyLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.92, 0.78, 1)
+theme_override_font_sizes/font_size = 11
+text = "Pop 2/6"
+
+[node name="KeepMiniLabel" type="Label" parent="Root/RightSidebar/VBox/ResourceGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 11
+text = "Nomad Mode"
+horizontal_alignment = 2
+
+[node name="SidebarTabs" type="HBoxContainer" parent="Root/RightSidebar/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TabBuildBtn" type="Button" parent="Root/RightSidebar/VBox/SidebarTabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Bangun"
+
+[node name="TabTroopsBtn" type="Button" parent="Root/RightSidebar/VBox/SidebarTabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Pasukan"
+
+[node name="TabHeroBtn" type="Button" parent="Root/RightSidebar/VBox/SidebarTabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+text = "Hero"
+
+[node name="BuildPreviewBox" type="PanelContainer" parent="Root/RightSidebar/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_box")
+
+[node name="HBox" type="HBoxContainer" parent="Root/RightSidebar/VBox/BuildPreviewBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ThumbFrame" type="PanelContainer" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="PreviewThumbRect" type="TextureRect" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox/ThumbFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoVBox" type="VBoxContainer" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="PreviewTitleLabel" type="Label" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox/InfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "Town Hall Keep"
+
+[node name="PreviewCostLabel" type="Label" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox/InfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.94, 0.62, 1)
+theme_override_font_sizes/font_size = 10
+text = "40g · 60w"
+
+[node name="PreviewDescLabel" type="Label" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox/InfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 9
+text = "Primary stronghold Keep."
+autowrap_mode = 3
+
+[node name="PreviewBtnRow" type="HBoxContainer" parent="Root/RightSidebar/VBox/BuildPreviewBox/HBox/InfoVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SidebarScroll" type="ScrollContainer" parent="Root/RightSidebar/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ScrollBody" type="VBoxContainer" parent="Root/RightSidebar/VBox/SidebarScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BuildCardsGrid" type="GridContainer" parent="Root/RightSidebar/VBox/SidebarScroll/ScrollBody"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="TroopsTabGrid" type="GridContainer" parent="Root/RightSidebar/VBox/SidebarScroll/ScrollBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="HeroTabBox" type="VBoxContainer" parent="Root/RightSidebar/VBox/SidebarScroll/ScrollBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BottomDock" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -126.0
+offset_right = -288.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomDock"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CommandModeBanner" type="Label" parent="Root/BottomDock/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.34, 1)
+theme_override_font_sizes/font_size = 11
+text = "ATTACK-MOVE [X] — LMB Click Target Ground/Foe · RMB/Esc Cancel"
+horizontal_alignment = 1
+
+[node name="HeroContextView" type="HBoxContainer" parent="Root/BottomDock/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="PortraitFrame" type="PanelContainer" parent="Root/BottomDock/VBox/HeroContextView"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="HeroPortraitRect" type="TextureRect" parent="Root/BottomDock/VBox/HeroContextView/PortraitFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 0
+
+[node name="MidStatsCol" type="VBoxContainer" parent="Root/BottomDock/VBox/HeroContextView"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="TitleRow" type="HBoxContainer" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ClassHeaderLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "KNIGHT"
+
+[node name="HeroCompactStatLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.90, 0.95, 1)
+theme_override_font_sizes/font_size = 11
+text = "ATK 26 · ARM 10"
+
+[node name="HeroStatsSummary" type="Label" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.80, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 10
+text = "HP 150 · ASPD 1.25/s · SPD 6.4 · CRIT 16%"
+horizontal_alignment = 2
+
+[node name="HpBar" type="ProgressBar" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 150.0
+value = 150.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol/HpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "150/150"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RuneBar" type="ProgressBar" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_xp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_xp_fill")
+max_value = 5.0
+value = 0.0
+show_percentage = false
+
+[node name="ControlsHint" type="Label" parent="Root/BottomDock/VBox/HeroContextView/MidStatsCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 0.92)
+theme_override_font_sizes/font_size = 9
+text = "WASD Move · LMB Drag Select/Atk · RMB Smart Cmd · [Q/E/R] Skills · [F] Pier Fish/Act · [B] Build"
+
+[node name="SkillDiamonds" type="HBoxContainer" parent="Root/BottomDock/VBox/HeroContextView"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="SlotBasic" type="Control" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+tooltip_text = "Basic Attack (LMB on enemy or [J])"
+mouse_filter = 1
+
+[node name="Diamond" type="Panel" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotBasic"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 30.0
+rotation = 0.785398
+pivot_offset = Vector2(12, 12)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="BasicLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotBasic"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "LMB/J"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SlotSkill1" type="Control" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Diamond" type="Panel" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill1"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 30.0
+rotation = 0.785398
+pivot_offset = Vector2(12, 12)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="Skill1Icon" type="TextureRect" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill1"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.94)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 28.0
+offset_bottom = 28.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 0
+
+[node name="Skill1CdLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill1"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.96)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="SlotSkill2" type="Control" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Diamond" type="Panel" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill2"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 30.0
+rotation = 0.785398
+pivot_offset = Vector2(12, 12)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="Skill2Icon" type="TextureRect" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill2"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.94)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 28.0
+offset_bottom = 28.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 0
+
+[node name="Skill2CdLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill2"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.96)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="SlotSkill3" type="Control" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Diamond" type="Panel" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill3"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 30.0
+rotation = 0.785398
+pivot_offset = Vector2(12, 12)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="Skill3Icon" type="TextureRect" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill3"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.94)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 28.0
+offset_bottom = 28.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 0
+
+[node name="Skill3CdLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotSkill3"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.98, 0.74, 0.34, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.96)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="SlotDash" type="Control" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+tooltip_text = "Dash [Space]"
+mouse_filter = 1
+
+[node name="Diamond" type="Panel" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotDash"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 30.0
+offset_bottom = 30.0
+rotation = 0.785398
+pivot_offset = Vector2(12, 12)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="DashCdLabel" type="Label" parent="Root/BottomDock/VBox/HeroContextView/SkillDiamonds/SlotDash"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "SPC"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BuildingContextView" type="HBoxContainer" parent="Root/BottomDock/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="BldgThumbFrame" type="PanelContainer" parent="Root/BottomDock/VBox/BuildingContextView"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_diamond")
+
+[node name="BldgPreviewThumb" type="TextureRect" parent="Root/BottomDock/VBox/BuildingContextView/BldgThumbFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MainCol" type="VBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="HeadRow" type="HBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BldgTitleLabel" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/HeadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "Town Hall Keep · Lv 1/3"
+
+[node name="BldgHpBar" type="ProgressBar" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/HeadRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bldg_fill")
+max_value = 500.0
+value = 500.0
+show_percentage = false
+
+[node name="BldgHpLabel" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/HeadRow/BldgHpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "500/500"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BldgDescLabel" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.90, 1)
+theme_override_font_sizes/font_size = 10
+text = "Stronghold core."
+
+[node name="BldgTrainBox" type="VBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="TrainHeadRow" type="HBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgTrainBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BldgTrainHeader" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgTrainBox/TrainHeadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.84, 0.46, 1)
+theme_override_font_sizes/font_size = 10
+text = "Training Queue (0/5)"
+
+[node name="BldgTrainActiveLabel" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgTrainBox/TrainHeadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = ""
+
+[node name="BldgTrainProgress" type="ProgressBar" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgTrainBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hold_fill")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="BldgQueueRow" type="HBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgTrainBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="BldgGarrisonBox" type="VBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BldgGarrisonHeader" type="Label" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgGarrisonBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.90, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "Watchtower Garrison: 0 / 1 Archers"
+
+[node name="BldgGarrisonRow" type="HBoxContainer" parent="Root/BottomDock/VBox/BuildingContextView/MainCol/BldgGarrisonBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UnitsContextView" type="VBoxContainer" parent="Root/BottomDock/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="UnitFilterRow" type="HBoxContainer" parent="Root/BottomDock/VBox/UnitsContextView"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UnitCardsGrid" type="GridContainer" parent="Root/BottomDock/VBox/UnitsContextView"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 4
+columns = 10
+
+[node name="FishingMeterPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -384.0
+offset_top = 110.0
+offset_right = -288.0
+offset_bottom = 532.0
+grow_horizontal = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/FishingMeterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Root/FishingMeterPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "MANCING"
+horizontal_alignment = 1
+
+[node name="FishingItemHint" type="Label" parent="Root/FishingMeterPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 9
+text = "Golden Trout"
+horizontal_alignment = 1
+
+[node name="BarsRow" type="HBoxContainer" parent="Root/FishingMeterPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="FishingTrack" type="Panel" parent="Root/FishingMeterPanel/VBox/BarsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 310)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_water_track")
+
+[node name="FishingGreenZone" type="ColorRect" parent="Root/FishingMeterPanel/VBox/BarsRow/FishingTrack"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = 140.0
+offset_right = 33.0
+offset_bottom = 240.0
+color = Color(0.24, 0.88, 0.50, 0.82)
+
+[node name="FishingFishMarker" type="ColorRect" parent="Root/FishingMeterPanel/VBox/BarsRow/FishingTrack"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 5.0
+offset_top = 155.0
+offset_right = 31.0
+offset_bottom = 171.0
+color = Color(0.98, 0.84, 0.24, 1)
+
+[node name="FishingCatchBar" type="ProgressBar" parent="Root/FishingMeterPanel/VBox/BarsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 310)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bldg_fill")
+max_value = 100.0
+value = 34.0
+fill_mode = 3
+show_percentage = false
+
+[node name="HintLabel" type="Label" parent="Root/FishingMeterPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.95, 1)
+theme_override_font_sizes/font_size = 9
+text = "Tahan [LMB/Spc]
+= Zona Naik"
+horizontal_alignment = 1
+
+[node name="FishingStatusPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -182.0
+offset_right = 60.0
+offset_bottom = -136.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_box")
+
+[node name="Row" type="HBoxContainer" parent="Root/FishingStatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FishingStatusLabel" type="Label" parent="Root/FishingStatusPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Menunggu... jangan ditarik dulu!"
+horizontal_alignment = 1
+
+[node name="CancelFishBtn" type="Button" parent="Root/FishingStatusPanel/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 10
+text = "Batal [Esc]"
+
+[node name="BannerLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 48.0
+offset_right = 150.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 19
+text = "Nomad Start — Build a Town Hall Keep!"
+horizontal_alignment = 1
+
+[node name="DevPreviewPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 48.0
+offset_right = 344.0
+offset_bottom = 274.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/DevPreviewPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="Label" parent="Root/DevPreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "PRODUCTION SKILL PREVIEW [F1]"
+
+[node name="ClassLbl" type="Label" parent="Root/DevPreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.90, 1)
+theme_override_font_sizes/font_size = 10
+text = "Switch Hero Class"
+
+[node name="DevClassRow" type="HBoxContainer" parent="Root/DevPreviewPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SkillLbl" type="Label" parent="Root/DevPreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.90, 1)
+theme_override_font_sizes/font_size = 10
+text = "Test Attack & Skills (aims nearest enemy)"
+
+[node name="DevSkillRow" type="HBoxContainer" parent="Root/DevPreviewPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DevUtilityRow" type="HBoxContainer" parent="Root/DevPreviewPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DevUtilityRow2" type="HBoxContainer" parent="Root/DevPreviewPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RelicStrip" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 48.0
+offset_right = -288.0
+offset_bottom = 520.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BuildTooltip" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 480.0
+offset_top = 240.0
+offset_right = 735.0
+offset_bottom = 355.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BuildTooltip"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TooltipTitle" type="Label" parent="Root/BuildTooltip/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "Fishing Pier"
+
+[node name="TooltipDesc" type="Label" parent="Root/BuildTooltip/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(225, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
+theme_override_font_sizes/font_size = 11
+text = "Press [F] to fish."
+autowrap_mode = 3
+
+[node name="TooltipActionLabel" type="Label" parent="Root/BuildTooltip/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.34, 1)
+theme_override_font_sizes/font_size = 12
+text = "Press [F] · Fish Mini-Game"
+
+[node name="TooltipProgress" type="ProgressBar" parent="Root/BuildTooltip/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hold_fill")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="RelicModal" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.68)
+
+[node name="Center" type="CenterContainer" parent="Root/RelicModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/RelicModal/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBox" type="VBoxContainer" parent="Root/RelicModal/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/RelicModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
+theme_override_font_sizes/font_size = 19
+text = "CHOOSE A RELIC"
+horizontal_alignment = 1
+
+[node name="RelicCardsRow" type="HBoxContainer" parent="Root/RelicModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Root/RelicModal/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.80, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "Click a Relic card or press [1] / [2] / [3]"
+horizontal_alignment = 1
+
+[node name="SummaryModal" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.04, 0.74)
+
+[node name="Center" type="CenterContainer" parent="Root/SummaryModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/SummaryModal/Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBox" type="VBoxContainer" parent="Root/SummaryModal/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SummaryTitle" type="Label" parent="Root/SummaryModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "VICTORY!"
+horizontal_alignment = 1
+
+[node name="SummaryReason" type="Label" parent="Root/SummaryModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ancient Rune Portal Activated"
+horizontal_alignment = 1
+
+[node name="SummaryStats" type="Label" parent="Root/SummaryModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Stats..."
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="Root/SummaryModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Play Again [Enter]"
+
+[node name="HeroSelectModal" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.78)
+
+[node name="Center" type="CenterContainer" parent="Root/HeroSelectModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/HeroSelectModal/Center"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBox" type="VBoxContainer" parent="Root/HeroSelectModal/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "HOPE FOR THE FUTURE 3D — PILIH MODE & HERO"
+horizontal_alignment = 1
+
+[node name="ModeTabsRow" type="HBoxContainer" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Subtitle" type="Label" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.80, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+text = "Pick 1 of 4 classes — all 3 active skills unlocked ([Q] · [E] · [R])"
+horizontal_alignment = 1
+
+[node name="SoloModeSection" type="VBoxContainer" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeroCardsRow" type="HBoxContainer" parent="Root/HeroSelectModal/Center/Panel/VBox/SoloModeSection"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="StartHeroButton" type="Button" parent="Root/HeroSelectModal/Center/Panel/VBox/SoloModeSection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 14
+text = "Start Adventure [Enter]"
+
+[node name="SkirmishModeSection" type="VBoxContainer" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LanLobbySection" type="VBoxContainer" parent="Root/HeroSelectModal/Center/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TeamModeBadge" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 48.0
+offset_right = 276.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="TeamModeLabel" type="Label" parent="Root/TeamModeBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "TIM BIRU · SKIRMISH 1v1"
+
+[node name="PerfBadge" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 48.0
+offset_right = 216.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="PerfBadgeLabel" type="Label" parent="Root/PerfBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 0.72, 1)
+theme_override_font_sizes/font_size = 11
+text = "60 FPS · Mobile · DC 0"
+
+[node name="GraphicsModal" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Root/GraphicsModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/GraphicsModal/Center"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="GraphicsVBox" type="VBoxContainer" parent="Root/GraphicsModal/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
