@@ -73,7 +73,7 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--preview-pvp" in args:
 		call_deferred("_apply_preview_pvp")
-	elif "--preview-rts" in args:
+	elif "--preview-rts" in args or "--preview-mobile" in args:
 		call_deferred("_apply_preview_rts")
 	elif "--preview-fishing" in args:
 		call_deferred("_apply_preview_fishing")

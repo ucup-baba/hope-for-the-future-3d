@@ -93,3 +93,6 @@ signal game_mode_changed(mode: String, local_team_id: int)
 signal pvp_match_started(match_cfg: Dictionary)
 @warning_ignore("unused_signal")
 signal team_economy_updated(team_id: int, state: Dictionary)
+
+@warning_ignore("unused_signal")
+signal touch_controls_changed(touch_mode: String, visibility_mode: String, active: bool)

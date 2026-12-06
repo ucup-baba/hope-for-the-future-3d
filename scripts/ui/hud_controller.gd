@@ -139,8 +139,11 @@ var _lan_ip_edit: LineEdit = null
 var _lan_port_edit: LineEdit = null
 var _lan_format: String = "1v1"
 var _lan_gold: int = 120
+const MOBILE_TOUCH_HUD_SCRIPT: Script = preload("res://scripts/ui/mobile_touch_hud.gd")
+
 var _lan_status_text: String = "Siap — buat Room baru atau gabung via IP / Room LAN Aktif."
 var _lan_status_col: Color = Color(0.76, 0.86, 0.94)
+var _touch_hud: Control = null
 
 var _banner_tween: Tween = null
 var _pending_relic_choices: Array = []
@@ -247,6 +250,7 @@ func _ready() -> void:
 	if tab_hero_btn != null:
 		tab_hero_btn.pressed.connect(func() -> void: _set_sidebar_tab("hero"))
 	if cancel_fish_btn != null:
+		cancel_fish_btn.add_to_group("fishing_cancel_btn")
 		cancel_fish_btn.pressed.connect(func() -> void:
 			var fm: Node = get_tree().get_first_node_in_group("fishing_minigame")
 			if fm != null and fm.has_method("cancel_fishing"):
@@ -257,6 +261,22 @@ func _ready() -> void:
 		if graphics_modal != null and graphics_modal.visible:
 			_rebuild_graphics_modal()
 	)
+	EventBus.touch_controls_changed.connect(func(_m: String, _v: String, _a: bool) -> void:
+		if graphics_modal != null and graphics_modal.visible:
+			_rebuild_graphics_modal()
+	)
+
+	if root_control != null:
+		_touch_hud = MOBILE_TOUCH_HUD_SCRIPT.new() as Control
+		root_control.add_child(_touch_hud)
+		if relic_modal != null:
+			root_control.move_child(_touch_hud, relic_modal.get_index())
+		var top_rib: Control = root_control.get_node_or_null("TopRibbon") as Control
+		var right_sb: Control = root_control.get_node_or_null("RightSidebar") as Control
+		_touch_hud.call("bind_hud_chrome",
+			[top_rib, right_sb, bottom_dock, build_tooltip, dev_preview_panel, fishing_status_panel, fishing_meter_panel],
+			[hero_select_modal, graphics_modal, relic_modal, summary_modal]
+		)
 
 	if banner_label != null:
 		banner_label.modulate.a = 0.0
@@ -324,6 +344,7 @@ func _maybe_open_hero_select() -> void:
 			or a == "--preview-fishing"
 			or a == "--preview-fire"
 			or a == "--preview-pvp"
+			or a == "--preview-mobile"
 			or a == "--auto-start"
 		):
 			is_preview_world = true
@@ -2208,6 +2229,63 @@ func _rebuild_graphics_modal() -> void:
 	_add_gfx_toggle(tog_grid, "Bayangan Matahari: " + ("ON" if shad_on else "OFF"), shad_on, func() -> void: GraphicsManager.set_shadows(not shad_on))
 	_add_gfx_toggle(tog_grid, "Glow & Cahaya: " + ("ON" if glow_on else "OFF"), glow_on, func() -> void: GraphicsManager.set_glow(not glow_on))
 	_add_gfx_toggle(tog_grid, "Monitor FPS & DC: " + ("ON" if fps_on else "OFF"), fps_on, func() -> void: GraphicsManager.set_show_fps(not fps_on))
+
+	var touch_hdr := Label.new()
+	touch_hdr.text = "KONTROL SENTUH HP (MOBILE TOUCH)"
+	touch_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	touch_hdr.add_theme_font_size_override("font_size", 13)
+	touch_hdr.add_theme_color_override("font_color", Color(0.55, 0.90, 1.0))
+	graphics_vbox.add_child(touch_hdr)
+
+	var vis_row := HBoxContainer.new()
+	vis_row.add_theme_constant_override("separation", 6)
+	graphics_vbox.add_child(vis_row)
+	var vis_lbl := Label.new()
+	vis_lbl.text = "Tampilan Sentuh:"
+	vis_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vis_lbl.add_theme_font_size_override("font_size", 12)
+	vis_row.add_child(vis_lbl)
+	for vdef: Array in [["auto", "Auto"], ["on", "Aktif"], ["off", "Sembunyi"]]:
+		var vid: String = str(vdef[0])
+		var vbtn := Button.new()
+		vbtn.custom_minimum_size = Vector2(80, 30)
+		vbtn.focus_mode = Control.FOCUS_NONE
+		vbtn.text = str(vdef[1])
+		vbtn.add_theme_font_size_override("font_size", 11)
+		vbtn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.40) if GraphicsManager.touch_visibility == vid else Color(0.82, 0.86, 0.92))
+		vbtn.pressed.connect(func() -> void: GraphicsManager.set_touch_visibility(vid, true))
+		vis_row.add_child(vbtn)
+
+	var tm_row := HBoxContainer.new()
+	tm_row.add_theme_constant_override("separation", 6)
+	graphics_vbox.add_child(tm_row)
+	var tm_lbl := Label.new()
+	tm_lbl.text = "Mode Sentuh:"
+	tm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tm_lbl.add_theme_font_size_override("font_size", 12)
+	tm_row.add_child(tm_lbl)
+	for mdef: Array in [["joystick", "Joystick Hero"], ["tapPintar", "Tap Pintar & Pan"]]:
+		var mid: String = str(mdef[0])
+		var mbtn := Button.new()
+		mbtn.custom_minimum_size = Vector2(126, 30)
+		mbtn.focus_mode = Control.FOCUS_NONE
+		mbtn.text = str(mdef[1])
+		mbtn.add_theme_font_size_override("font_size", 11)
+		mbtn.add_theme_color_override("font_color", Color(0.45, 0.96, 0.72) if GraphicsManager.touch_mode == mid else Color(0.82, 0.86, 0.92))
+		mbtn.pressed.connect(func() -> void: GraphicsManager.set_touch_mode(mid, true))
+		tm_row.add_child(mbtn)
+
+	var fs_row_btn := Button.new()
+	fs_row_btn.custom_minimum_size = Vector2(0, 30)
+	fs_row_btn.focus_mode = Control.FOCUS_NONE
+	fs_row_btn.text = "Layar Penuh (Fullscreen / Landscape)"
+	fs_row_btn.add_theme_font_size_override("font_size", 11)
+	fs_row_btn.add_theme_color_override("font_color", Color(0.65, 0.90, 1.0))
+	fs_row_btn.pressed.connect(func() -> void:
+		if _touch_hud != null and _touch_hud.has_method("request_fullscreen_landscape"):
+			_touch_hud.call("request_fullscreen_landscape")
+	)
+	graphics_vbox.add_child(fs_row_btn)
 
 	_graphics_telemetry_lbl = Label.new()
 	_graphics_telemetry_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

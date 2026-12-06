@@ -8,10 +8,13 @@ extends Control
 const MAP_EXTENT: float = 36.0
 
 var _accum: float = 0.0
+var _pointer_dragging: bool = false
+var _drag_started_pt: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group("minimap_panel")
 
 
 func _process(delta: float) -> void:
@@ -22,16 +25,57 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		GraphicsManager.notify_touch_seen()
+		if st.pressed:
+			_pointer_dragging = true
+			_drag_started_pt = st.position
+			_pan_camera_to_px(st.position)
+			accept_event()
+		else:
+			if _pointer_dragging and st.position.distance_to(_drag_started_pt) <= 12.0:
+				var wpos: Vector3 = _px_to_world(st.position)
+				var rts: Node = get_tree().get_first_node_in_group("rts_commands")
+				if rts != null and rts.has_method("issue_minimap_command"):
+					var has_order: bool = not rts.get("selected_units").is_empty() or (rts.get("selected_building") != null)
+					rts.call("issue_minimap_command", wpos, has_order)
+			_pointer_dragging = false
+			accept_event()
+		return
+	elif event is InputEventScreenDrag:
+		if _pointer_dragging:
+			_pan_camera_to_px((event as InputEventScreenDrag).position)
+			accept_event()
+		return
+	elif event is InputEventMouseMotion:
+		if _pointer_dragging and (event as InputEventMouseMotion).device != InputEvent.DEVICE_ID_EMULATION:
+			_pan_camera_to_px((event as InputEventMouseMotion).position)
+			accept_event()
+		return
 	if not (event is InputEventMouseButton):
 		return
 	var mb: InputEventMouseButton = event as InputEventMouseButton
-	if not mb.pressed:
+	if mb.device == InputEvent.DEVICE_ID_EMULATION and GraphicsManager.is_touch_ui_active():
 		return
-	var wpos: Vector3 = _px_to_world(mb.position)
-	var rts: Node = get_tree().get_first_node_in_group("rts_commands")
-	if rts != null and rts.has_method("issue_minimap_command"):
-		rts.call("issue_minimap_command", wpos, mb.button_index == MOUSE_BUTTON_RIGHT)
+	if not mb.pressed:
+		_pointer_dragging = false
+		return
+	if mb.button_index == MOUSE_BUTTON_LEFT:
+		_pointer_dragging = true
+		_drag_started_pt = mb.position
+	var wpos_m: Vector3 = _px_to_world(mb.position)
+	var rts_m: Node = get_tree().get_first_node_in_group("rts_commands")
+	if rts_m != null and rts_m.has_method("issue_minimap_command"):
+		rts_m.call("issue_minimap_command", wpos_m, mb.button_index == MOUSE_BUTTON_RIGHT)
 		accept_event()
+
+
+func _pan_camera_to_px(px: Vector2) -> void:
+	var wpos: Vector3 = _px_to_world(px)
+	var cam_rig: IsoCamera = get_viewport().get_camera_3d().get_parent() as IsoCamera if (get_viewport() != null and get_viewport().get_camera_3d() != null) else null
+	if cam_rig != null and cam_rig.has_method("pan_to_world"):
+		cam_rig.pan_to_world(wpos)
 
 
 func _world_to_px(wpos: Vector3) -> Vector2:

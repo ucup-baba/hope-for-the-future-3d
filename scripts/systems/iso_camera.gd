@@ -14,11 +14,14 @@ extends Node3D
 
 @onready var camera: Camera3D = $Camera3D
 
+const MAX_PAN_EXTENT: float = 28.0
+
 var _target: Node3D = null
 var _zoom_factor: float = 1.0
 var _trauma: float = 0.0
 var _shake_time: float = 0.0
 var _aim_offset: Vector3 = Vector3.ZERO
+var _manual_pan_offset: Vector3 = Vector3.ZERO
 var _cam_attrs: CameraAttributesPractical = null
 
 
@@ -53,9 +56,47 @@ func set_aim_lookahead(world_offset: Vector3) -> void:
 
 func snap_to_target(target_node: Node3D) -> void:
 	_target = target_node
+	_manual_pan_offset = Vector3.ZERO
 	if _target != null and is_instance_valid(_target):
 		global_position = _target.global_position
 	_apply_camera_offset()
+
+
+func get_zoom_factor() -> float:
+	return _zoom_factor
+
+
+func set_zoom_factor(val: float) -> void:
+	_zoom_factor = clampf(val, 0.68, 1.55)
+	_apply_camera_offset()
+
+
+func add_pan_offset(world_delta: Vector3) -> void:
+	var base: Vector3 = _target.global_position if (_target != null and is_instance_valid(_target)) else Vector3.ZERO
+	var desired: Vector3 = base + _manual_pan_offset + Vector3(world_delta.x, 0.0, world_delta.z)
+	desired.x = clampf(desired.x, -MAX_PAN_EXTENT, MAX_PAN_EXTENT)
+	desired.z = clampf(desired.z, -MAX_PAN_EXTENT, MAX_PAN_EXTENT)
+	_manual_pan_offset = Vector3(desired.x - base.x, 0.0, desired.z - base.z)
+
+
+func pan_to_world(world_pos: Vector3) -> void:
+	var base: Vector3 = _target.global_position if (_target != null and is_instance_valid(_target)) else Vector3.ZERO
+	var cx: float = clampf(world_pos.x, -MAX_PAN_EXTENT, MAX_PAN_EXTENT)
+	var cz: float = clampf(world_pos.z, -MAX_PAN_EXTENT, MAX_PAN_EXTENT)
+	_manual_pan_offset = Vector3(cx - base.x, 0.0, cz - base.z)
+
+
+func reset_pan_to_hero() -> void:
+	_manual_pan_offset = Vector3.ZERO
+
+
+func is_panned_away() -> bool:
+	return _manual_pan_offset.length_squared() > 0.35
+
+
+func decay_pan_toward_hero(delta: float) -> void:
+	if _manual_pan_offset.length_squared() > 0.001:
+		_manual_pan_offset = _manual_pan_offset.move_toward(Vector3.ZERO, 28.0 * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,7 +121,7 @@ func _on_trauma_requested(amount: float) -> void:
 func _process(delta: float) -> void:
 	var real_dt: float = delta / maxf(Engine.time_scale, 0.0001)
 	if _target != null and is_instance_valid(_target):
-		var goal: Vector3 = _target.global_position + _aim_offset
+		var goal: Vector3 = _target.global_position + _aim_offset + _manual_pan_offset
 		var t: float = 1.0 - exp(-follow_speed * real_dt)
 		global_position = global_position.lerp(goal, t)
 

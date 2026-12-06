@@ -66,6 +66,11 @@ var show_fps_overlay: bool = false
 var active_omni_count: int = 0
 var total_omni_count: int = 0
 
+var touch_mode: String = "joystick" # "joystick" (Joystick Hero + Marquee) or "tapPintar" (Tap Pintar + Camera Pan)
+var touch_visibility: String = "auto" # "auto", "on", "off"
+var touch_detected: bool = false
+var _force_mobile_preview: bool = false
+
 var _cli_override: bool = false
 var _light_cull_accum: float = 0.0
 
@@ -73,6 +78,7 @@ var _light_cull_accum: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var is_mobile_env: bool = (OS.get_name() in ["Android", "iOS"]) or is_mobile_renderer()
+	touch_detected = (OS.get_name() in ["Android", "iOS"]) or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or (DisplayServer.get_name() != "headless" and DisplayServer.is_touchscreen_available())
 	current_preset = "medium" if is_mobile_env else "high"
 	config = (PRESETS[current_preset] as Dictionary).duplicate()
 
@@ -89,6 +95,14 @@ func _ready() -> void:
 				config = (PRESETS[p] as Dictionary).duplicate()
 		elif arg == "--show-fps":
 			show_fps_overlay = true
+		elif arg == "--preview-mobile":
+			_cli_override = true
+			_force_mobile_preview = true
+			touch_detected = true
+			touch_visibility = "on"
+		elif arg.begins_with("--touch-mode="):
+			var tm: String = arg.substr(13).strip_edges()
+			touch_mode = "tapPintar" if tm == "tapPintar" else "joystick"
 
 	call_deferred("apply_current_config", false)
 
@@ -249,6 +263,8 @@ func save_settings() -> void:
 	cfg.set_value("graphics", "dof", bool(config.get("dof", false)))
 	cfg.set_value("graphics", "shadows", bool(config.get("shadows", true)))
 	cfg.set_value("graphics", "glow", bool(config.get("glow", true)))
+	cfg.set_value("controls", "touch_mode", touch_mode)
+	cfg.set_value("controls", "touch_visibility", touch_visibility)
 	cfg.save(CONFIG_PATH)
 
 
@@ -266,6 +282,36 @@ func _load_settings() -> void:
 	config["dof"] = bool(cfg.get_value("graphics", "dof", config["dof"]))
 	config["shadows"] = bool(cfg.get_value("graphics", "shadows", config["shadows"]))
 	config["glow"] = bool(cfg.get_value("graphics", "glow", config["glow"]))
+	var tm: String = str(cfg.get_value("controls", "touch_mode", touch_mode))
+	touch_mode = "tapPintar" if tm == "tapPintar" else "joystick"
+	var tv: String = str(cfg.get_value("controls", "touch_visibility", touch_visibility))
+	touch_visibility = tv if tv in ["auto", "on", "off"] else "auto"
+
+
+func is_touch_ui_active() -> bool:
+	return _force_mobile_preview or touch_visibility == "on" or (touch_visibility == "auto" and touch_detected)
+
+
+func notify_touch_seen() -> void:
+	if touch_detected:
+		return
+	touch_detected = true
+	EventBus.touch_controls_changed.emit(touch_mode, touch_visibility, is_touch_ui_active())
+
+
+func set_touch_mode(mode: String, persist: bool = true) -> void:
+	touch_mode = "tapPintar" if mode == "tapPintar" else "joystick"
+	if persist and not _cli_override and DisplayServer.get_name() != "headless":
+		save_settings()
+	EventBus.touch_controls_changed.emit(touch_mode, touch_visibility, is_touch_ui_active())
+
+
+func set_touch_visibility(vis: String, persist: bool = true) -> void:
+	touch_visibility = vis if vis in ["auto", "on", "off"] else "auto"
+	_force_mobile_preview = (touch_visibility == "on")
+	if persist and not _cli_override and DisplayServer.get_name() != "headless":
+		save_settings()
+	EventBus.touch_controls_changed.emit(touch_mode, touch_visibility, is_touch_ui_active())
 
 
 func get_perf_stats() -> Dictionary:

@@ -36,6 +36,8 @@ var _ghost_range_mat: StandardMaterial3D = null
 var _ghost_pos: Vector3 = Vector3.ZERO
 var _ghost_scene_loaded: PackedScene = null
 var _ghost_bid_loaded: String = ""
+var _use_touch_ghost_pos: bool = false
+var _touch_ghost_screen_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -179,9 +181,51 @@ func set_build_mode(active: bool) -> void:
 	if active:
 		if not GameManager.has_town_hall and selected_building_id != "town_hall":
 			selected_building_id = "town_hall"
+		if GraphicsManager.is_touch_ui_active():
+			_use_touch_ghost_pos = true
+			_touch_ghost_screen_pos = Vector2.ZERO
+			var hero: HeroController = get_tree().get_first_node_in_group("hero") as HeroController
+			if hero != null and is_instance_valid(hero):
+				var fdir: Vector3 = hero._aim_dir.normalized() if hero._aim_dir.length_squared() > 0.01 else Vector3.FORWARD
+				var p: Vector3 = hero.global_position + fdir * 3.2
+				_ghost_pos = Vector3(roundf(p.x), 0.0, roundf(p.z))
 		_rebuild_ghost_mesh()
 		_update_ghost_preview()
+	else:
+		_use_touch_ghost_pos = false
+		_touch_ghost_screen_pos = Vector2.ZERO
 	EventBus.build_mode_changed.emit(is_build_mode, selected_building_id)
+
+
+func set_touch_ghost_screen_pos(screen_pos: Vector2) -> void:
+	_use_touch_ghost_pos = true
+	_touch_ghost_screen_pos = screen_pos
+	_update_ghost_preview()
+
+
+func confirm_touch_place() -> bool:
+	if not is_build_mode:
+		return false
+	_update_ghost_preview()
+	if NetworkManager.net_mode == "lan_guest":
+		var check_g: Dictionary = can_place_at(_ghost_pos, selected_building_id, build_yaw_deg, GameManager.local_team_id)
+		if bool(check_g.get("ok", false)):
+			NetworkManager.send_command({
+				"t": "place_building",
+				"bid": selected_building_id,
+				"x": _ghost_pos.x,
+				"z": _ghost_pos.z,
+				"yaw": build_yaw_deg,
+			})
+			return true
+		EventBus.status_banner_requested.emit(str(check_g.get("reason", "Cannot build here!")), Color(1.0, 0.44, 0.36))
+		return false
+	var placed: Node3D = place_building(_ghost_pos, selected_building_id, build_yaw_deg, false, false, false, GameManager.local_team_id)
+	if placed == null:
+		var check: Dictionary = can_place_at(_ghost_pos, selected_building_id, build_yaw_deg, GameManager.local_team_id)
+		EventBus.status_banner_requested.emit(str(check.get("reason", "Cannot build here!")), Color(1.0, 0.44, 0.36))
+		return false
+	return true
 
 
 func select_building(bid: String) -> void:
@@ -255,10 +299,10 @@ func _process(_delta: float) -> void:
 
 func _update_ghost_preview() -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam != null:
-		var mouse_pos: Vector2 = get_viewport().get_mouse_position()
-		var origin: Vector3 = cam.project_ray_origin(mouse_pos)
-		var ray_dir: Vector3 = cam.project_ray_normal(mouse_pos)
+	if cam != null and (not _use_touch_ghost_pos or _touch_ghost_screen_pos != Vector2.ZERO):
+		var query_pos: Vector2 = _touch_ghost_screen_pos if (_use_touch_ghost_pos and _touch_ghost_screen_pos != Vector2.ZERO) else get_viewport().get_mouse_position()
+		var origin: Vector3 = cam.project_ray_origin(query_pos)
+		var ray_dir: Vector3 = cam.project_ray_normal(query_pos)
 		var ground_plane := Plane(Vector3.UP, 0.0)
 		var hit: Variant = ground_plane.intersects_ray(origin, ray_dir)
 		if hit is Vector3:
@@ -313,6 +357,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 	elif is_build_mode and event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.device == InputEvent.DEVICE_ID_EMULATION and GraphicsManager.is_touch_ui_active():
+			return
 		if not mb.pressed:
 			return
 		if get_viewport().gui_get_hovered_control() != null:

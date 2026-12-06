@@ -162,6 +162,19 @@ func _input(event: InputEvent) -> void:
 			else:
 				set_holding(false)
 			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		for btn_n: Node in get_tree().get_nodes_in_group("fishing_cancel_btn"):
+			if btn_n is Control and is_instance_valid(btn_n) and (btn_n as Control).visible and (btn_n as Control).get_global_rect().has_point(st.position):
+				return
+		if st.pressed:
+			if phase in ["waiting", "bite"]:
+				tap_action()
+			elif phase == "reeling":
+				set_holding(true)
+		else:
+			set_holding(false)
+		get_viewport().set_input_as_handled()
 
 
 func set_holding(down: bool) -> void:

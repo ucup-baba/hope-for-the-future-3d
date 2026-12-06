@@ -78,6 +78,12 @@ var _ai_think_t: float = 0.0
 var _ai_target: Node3D = null
 var _ai_base_pos: Vector3 = Vector3.ZERO
 var _ai_enemy_base_pos: Vector3 = Vector3.ZERO
+var _touch_move_vec: Vector2 = Vector2.ZERO
+var _touch_attack_held: bool = false
+var _touch_interact_held: bool = false
+var _touch_interact_just_pressed: bool = false
+var _touch_move_target: Vector3 = Vector3.ZERO
+var _has_touch_move_target: bool = false
 
 
 func _ready() -> void:
@@ -335,11 +341,29 @@ func _physics_process(delta: float) -> void:
 			move_vec = _dash_dir * (stats.move_speed * _dash_speed_mult)
 		else:
 			var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-			var world_dir: Vector3 = (ISO_RIGHT * input_dir.x) + (ISO_FORWARD * -input_dir.y)
+			var mag: float = 1.0
+			if input_dir.length_squared() > 0.01:
+				_has_touch_move_target = false
+			elif _touch_move_vec.length_squared() > 0.01:
+				input_dir = _touch_move_vec
+				mag = clampf(_touch_move_vec.length(), 0.0, 1.0)
+				_has_touch_move_target = false
+				if _camera_rig != null:
+					_camera_rig.decay_pan_toward_hero(delta)
+			var world_dir: Vector3 = Vector3.ZERO
+			if input_dir.length_squared() > 0.001:
+				world_dir = ((ISO_RIGHT * input_dir.x) + (ISO_FORWARD * -input_dir.y)).normalized()
+			elif _has_touch_move_target:
+				var to_tgt: Vector3 = _touch_move_target - global_position
+				to_tgt.y = 0.0
+				if to_tgt.length() <= 0.45:
+					_has_touch_move_target = false
+				else:
+					world_dir = to_tgt.normalized()
+					mag = 1.0
 			if world_dir.length_squared() > 0.001:
-				world_dir = world_dir.normalized()
 				_last_move_dir = world_dir
-				move_vec = world_dir * stats.move_speed
+				move_vec = world_dir * (stats.move_speed * mag)
 
 	_lunge_vel = _lunge_vel.move_toward(Vector3.ZERO, 28.0 * delta)
 	velocity = Vector3(move_vec.x + _lunge_vel.x, 0.0, move_vec.z + _lunge_vel.z)
@@ -437,6 +461,11 @@ func _update_timers(delta: float) -> void:
 
 
 func _update_aim() -> void:
+	if GraphicsManager.is_touch_ui_active() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_aim_dir = _last_move_dir
+		if _camera_rig != null:
+			_camera_rig.set_aim_lookahead(_aim_dir * 0.45)
+		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		_aim_dir = _last_move_dir
@@ -503,8 +532,48 @@ func _handle_actions() -> void:
 		var key_attack: bool = Input.is_key_pressed(KEY_J)
 		if key_attack and _attack_cd <= 0.0:
 			_perform_basic_attack()
+		elif _touch_attack_held and _attack_cd <= 0.0:
+			aim_toward_nearest_enemy_or_facing()
+			_perform_basic_attack()
 		elif rts == null and Input.is_action_pressed("attack") and _attack_cd <= 0.0:
 			_perform_basic_attack()
+
+
+func set_touch_move_vector(vec: Vector2) -> void:
+	_touch_move_vec = vec.limit_length(1.0)
+	if _touch_move_vec.length_squared() > 0.0025:
+		_has_touch_move_target = false
+
+
+func set_touch_attack_held(held: bool) -> void:
+	_touch_attack_held = held
+
+
+func set_touch_interact_held(held: bool) -> void:
+	if held and not _touch_interact_held:
+		_touch_interact_just_pressed = true
+	_touch_interact_held = held
+
+
+func set_touch_move_target(world_pos: Vector3) -> void:
+	_touch_move_target = Vector3(world_pos.x, 0.0, world_pos.z)
+	_has_touch_move_target = true
+
+
+func clear_touch_move_target() -> void:
+	_has_touch_move_target = false
+
+
+func trigger_touch_dash() -> void:
+	if not is_fishing and not _dead and GameManager.run_state == "playing" and _dash_cd <= 0.0:
+		_perform_dash()
+
+
+func trigger_touch_skill(slot_idx: int) -> bool:
+	if is_fishing or _dead or GameManager.run_state != "playing":
+		return false
+	aim_toward_nearest_enemy_or_facing()
+	return cast_skill(slot_idx)
 
 
 func start_fishing_stance(stand_pos: Vector3, look_pos: Vector3) -> void:
@@ -987,6 +1056,7 @@ func _update_interaction(delta: float) -> void:
 			_interact_target.call("set_highlighted", true)
 
 	if _interact_target == null:
+		_touch_interact_just_pressed = false
 		if _prompt_visible:
 			_prompt_visible = false
 			EventBus.interact_prompt_updated.emit(false, "", "", 0, 0, 0, 0.0, false, Vector3.ZERO, "")
@@ -997,6 +1067,9 @@ func _update_interaction(delta: float) -> void:
 	var cost: int = int(info.get("cost", 0))
 	var cost_text: String = str(info.get("cost_text", ("%d g" % cost) if cost > 0 else ""))
 	var is_constructing: bool = bool(info.get("is_constructing", false))
+	var interact_just: bool = Input.is_action_just_pressed("interact") or _touch_interact_just_pressed
+	var interact_down: bool = Input.is_action_pressed("interact") or _touch_interact_held
+	_touch_interact_just_pressed = false
 
 	if is_constructing:
 		_hold_progress = clampf(float(info.get("construction_progress", 0.0)), 0.0, 1.0)
@@ -1004,11 +1077,11 @@ func _update_interaction(delta: float) -> void:
 	elif _interact_target.is_in_group("fishing_piers"):
 		_hold_progress = 0.0
 		_hold_tick_accum = 0.0
-		if Input.is_action_just_pressed("interact"):
+		if interact_just:
 			_interact_target.call("complete_interact")
-	elif Input.is_action_pressed("interact"):
+	elif interact_down:
 		if not can_afford:
-			if Input.is_action_just_pressed("interact"):
+			if interact_just:
 				var need_str: String = cost_text if cost_text != "" else ("%d gold" % cost)
 				EventBus.status_banner_requested.emit("Need %s!" % need_str, Color(1.0, 0.45, 0.35))
 			_hold_progress = 0.0
@@ -1064,7 +1137,7 @@ func _find_nearest_interactable() -> Node3D:
 
 
 func _perform_dash() -> void:
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir: Vector2 = _touch_move_vec if _touch_move_vec.length_squared() > 0.01 else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var move_dir: Vector3 = (ISO_RIGHT * input_dir.x) + (ISO_FORWARD * -input_dir.y)
 	_dash_dir = move_dir.normalized() if move_dir.length_squared() > 0.01 else _aim_dir
 	_dash_speed_mult = 2.85

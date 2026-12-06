@@ -85,6 +85,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var fm: Node = get_tree().get_first_node_in_group("fishing_minigame")
 	if GameManager.run_state != "playing" or get_tree().paused or (fm != null and bool(fm.call("is_active"))):
 		return
+	if (event is InputEventMouseButton or event is InputEventMouseMotion) and event.device == InputEvent.DEVICE_ID_EMULATION and GraphicsManager.is_touch_ui_active():
+		return
 
 	if event is InputEventMouseMotion and _lmb_down:
 		_drag_end = (event as InputEventMouseMotion).position
@@ -235,6 +237,77 @@ func _handle_left_click(screen_pos: Vector2) -> void:
 	var hero: Node = get_tree().get_first_node_in_group("hero")
 	if hero != null and hero.has_method("trigger_basic_attack_from_rts"):
 		hero.call("trigger_basic_attack_from_rts")
+
+
+func touch_update_marquee(active: bool, start_px: Vector2, end_px: Vector2) -> void:
+	if not active:
+		if _marquee_rect != null:
+			_marquee_rect.visible = false
+		return
+	_drag_start = start_px
+	_drag_end = end_px
+	_update_marquee_visual()
+
+
+func touch_select_in_marquee(start_px: Vector2, end_px: Vector2) -> void:
+	if _marquee_rect != null:
+		_marquee_rect.visible = false
+	_select_in_marquee(start_px, end_px)
+
+
+func touch_smart_tap(screen_pos: Vector2, allow_hero_tap_move: bool) -> void:
+	var ground_pt: Vector3 = _screen_to_ground(screen_pos)
+	if command_mode == "attack_move":
+		command_mode = ""
+		EventBus.command_mode_changed.emit("")
+		_issue_attack_move(ground_pt)
+		return
+
+	var clicked_unit: Node3D = _pick_unit_near_screen(screen_pos, 42.0)
+	if clicked_unit != null:
+		var now_t: float = float(Time.get_ticks_msec()) * 0.001
+		if clicked_unit == _last_clicked_unit and (now_t - _last_click_time) <= 0.38:
+			_select_all_matching_type(clicked_unit)
+		else:
+			select_unit_list([clicked_unit])
+		_last_clicked_unit = clicked_unit
+		_last_click_time = now_t
+		return
+
+	var clicked_bldg: BuildPlot = _pick_building_near_ground(ground_pt, GameManager.local_team_id)
+	if clicked_bldg != null and clicked_bldg.level > 0 and not clicked_bldg.is_destroyed and clicked_bldg.current_hp >= clicked_bldg.max_hp - 1.0:
+		select_building(clicked_bldg)
+		return
+
+	if not selected_units.is_empty():
+		_handle_right_click(screen_pos)
+		return
+
+	if selected_building != null and is_instance_valid(selected_building) and selected_building.team_id == GameManager.local_team_id and not selected_building.get_trainable_units().is_empty():
+		_handle_right_click(screen_pos)
+		return
+
+	if clicked_bldg != null:
+		select_building(clicked_bldg)
+		return
+
+	if selected_building != null:
+		select_building(null)
+
+	var hero: Node = get_tree().get_first_node_in_group("hero")
+	var enemy: Node3D = _pick_enemy_near_screen(screen_pos, 46.0)
+	if enemy != null and hero != null:
+		var dir_e: Vector3 = enemy.global_position - (hero as Node3D).global_position
+		dir_e.y = 0.0
+		if dir_e.length_squared() > 0.01:
+			hero.set("_aim_dir", dir_e.normalized())
+		if hero.has_method("trigger_basic_attack_preview") and float(hero.get("_attack_cd")) <= 0.0:
+			hero.call("_perform_basic_attack")
+		return
+
+	if allow_hero_tap_move and hero != null and hero.has_method("set_touch_move_target"):
+		hero.call("set_touch_move_target", ground_pt)
+		_spawn_ground_ping(ground_pt, Color(0.42, 0.92, 1.0))
 
 
 func _handle_right_click(screen_pos: Vector2) -> void:
@@ -488,6 +561,10 @@ func issue_minimap_command(world_pos: Vector3, is_right_click: bool) -> void:
 		elif not selected_units.is_empty():
 			_issue_attack_move(world_pos)
 	else:
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		var cam_rig: IsoCamera = cam.get_parent() as IsoCamera if cam != null else null
+		if cam_rig != null and cam_rig.has_method("pan_to_world"):
+			cam_rig.pan_to_world(world_pos)
 		_spawn_ground_ping(world_pos, Color(0.96, 0.88, 0.42))
 
 
