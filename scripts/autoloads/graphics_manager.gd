@@ -78,7 +78,10 @@ var _light_cull_accum: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var is_mobile_env: bool = (OS.get_name() in ["Android", "iOS"]) or is_mobile_renderer()
-	touch_detected = (OS.get_name() in ["Android", "iOS"]) or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or (DisplayServer.get_name() != "headless" and DisplayServer.is_touchscreen_available())
+	var web_touch: bool = false
+	if OS.has_feature("web"):
+		web_touch = bool(JavaScriptBridge.eval("('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)", false))
+	touch_detected = (OS.get_name() in ["Android", "iOS"]) or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or web_touch or (DisplayServer.get_name() != "headless" and DisplayServer.is_touchscreen_available())
 	current_preset = "medium" if is_mobile_env else "high"
 	config = (PRESETS[current_preset] as Dictionary).duplicate()
 

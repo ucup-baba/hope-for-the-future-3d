@@ -50,6 +50,7 @@ var _action_pad: Control = null
 var _interact_pad: Control = null
 var _build_bar: HBoxContainer = null
 var _fish_bar: HBoxContainer = null
+var _landscape_layer: CanvasLayer = null
 var _landscape_overlay: ColorRect = null
 
 var _action_rects: Dictionary = {} # action_id -> Rect2 local to _action_pad (or _interact_pad for "interact")
@@ -86,6 +87,7 @@ func _ready() -> void:
 	var init_cdef: Dictionary = HeroClassCatalog.get_class_def(GameManager.selected_hero_class)
 	_on_hero_skills_configured(GameManager.selected_hero_class, init_cdef.get("skills", []) as Array)
 	_sync_visibility()
+	call_deferred("_sync_landscape_prompt")
 
 
 func bind_hud_chrome(chrome_nodes: Array, modal_nodes: Array) -> void:
@@ -243,58 +245,64 @@ func _build_ui() -> void:
 	)
 	_fish_bar.add_child(fish_cancel_btn)
 
-	# 7. Portrait-to-Landscape Prompt Overlay (ATM #layar-putar)
+	# 7. Portrait-to-Landscape Prompt Overlay (ATM #layar-putar, dedicated top CanvasLayer)
+	_landscape_layer = CanvasLayer.new()
+	_landscape_layer.name = "LandscapePromptLayer"
+	_landscape_layer.layer = 100
+	_landscape_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_landscape_layer)
+
 	_landscape_overlay = ColorRect.new()
 	_landscape_overlay.name = "LandscapePromptOverlay"
 	_landscape_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_landscape_overlay.color = Color(0.03, 0.04, 0.07, 0.90)
+	_landscape_overlay.color = Color(0.03, 0.04, 0.07, 0.94)
 	_landscape_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_landscape_overlay.visible = false
-	add_child(_landscape_overlay)
+	_landscape_layer.add_child(_landscape_overlay)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_landscape_overlay.add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(380, 0)
+	card.custom_minimum_size = Vector2(520, 0)
 	var cst := StyleBoxFlat.new()
 	cst.bg_color = Color(0.08, 0.10, 0.15, 0.98)
 	cst.border_color = Color(0.90, 0.76, 0.36, 0.96)
 	cst.set_border_width_all(2)
-	cst.set_corner_radius_all(8)
-	cst.set_content_margin_all(18)
+	cst.set_corner_radius_all(10)
+	cst.set_content_margin_all(24)
 	card.add_theme_stylebox_override("panel", cst)
 	center.add_child(card)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
+	vb.add_theme_constant_override("separation", 14)
 	card.add_child(vb)
 
 	var lt := Label.new()
-	lt.text = "PUTAR KE MODE LANDSCAPE"
+	lt.text = "PUTAR HP KE MODE LANDSCAPE"
 	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lt.add_theme_font_size_override("font_size", 18)
+	lt.add_theme_font_size_override("font_size", 24)
 	lt.add_theme_color_override("font_color", Color(1.0, 0.88, 0.42))
 	vb.add_child(lt)
 
 	var ld := Label.new()
 	ld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ld.text = "Putar HP ke posisi mendatar (Landscape) agar peta, pasukan RTS & tombol sentuh nyaman dimainkan."
-	ld.add_theme_font_size_override("font_size", 13)
+	ld.text = "Putar HP ke posisi mendatar (Landscape) agar peta 3D, pasukan RTS & tombol sentuh nyaman dimainkan."
+	ld.add_theme_font_size_override("font_size", 16)
 	ld.add_theme_color_override("font_color", Color(0.88, 0.92, 0.96))
 	vb.add_child(ld)
 
-	var fs_land_btn := _make_util_button("Layar Penuh (Landscape)", Color(0.36, 0.94, 0.56), Vector2(260, 42))
+	var fs_land_btn := _make_util_button("⛶ Layar Penuh (Landscape)", Color(0.36, 0.94, 0.56), Vector2(300, 48))
 	fs_land_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fs_land_btn.pressed.connect(func() -> void:
 		request_fullscreen_landscape()
-		dismiss_landscape_prompt()
+		_sync_landscape_prompt()
 	)
 	vb.add_child(fs_land_btn)
 
-	var cont_btn := _make_util_button("Tetap Lanjut", Color(0.74, 0.78, 0.86), Vector2(200, 38))
+	var cont_btn := _make_util_button("Tetap Lanjut (Portrait)", Color(0.74, 0.78, 0.86), Vector2(240, 44))
 	cont_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cont_btn.pressed.connect(dismiss_landscape_prompt)
 	vb.add_child(cont_btn)
@@ -363,7 +371,7 @@ func _on_hero_cam_pressed() -> void:
 
 func request_fullscreen_landscape() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{var el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(function(){});}if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}}catch(e){}", false)
+		JavaScriptBridge.eval("if(window.__hftfRequestLandscape){window.__hftfRequestLandscape();}else{try{var el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(function(){});}if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}}catch(e){}}", false)
 	elif DisplayServer.get_name() != "headless":
 		var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
 		var next_mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED if mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -379,12 +387,21 @@ func is_landscape_prompt_visible() -> bool:
 	return _landscape_overlay != null and _landscape_overlay.visible
 
 
+func _has_html_landscape_overlay() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("Boolean(window.__hftfHasHtmlLandscape)", false))
+
+
 func _sync_landscape_prompt() -> void:
 	if _landscape_overlay == null:
 		return
+	if _has_html_landscape_overlay():
+		_landscape_overlay.visible = false
+		return
 	var active: bool = GraphicsManager.is_touch_ui_active()
 	var vp_sz: Vector2 = size if (size.x > 1.0 and size.y > 1.0 and DisplayServer.get_name() == "headless") else get_viewport_rect().size
-	var is_portrait_phone: bool = (vp_sz.y > vp_sz.x and vp_sz.x < 900.0)
+	var is_portrait_phone: bool = (vp_sz.y > vp_sz.x * 1.02)
+	if not is_portrait_phone:
+		_landscape_dismissed = false
 	_landscape_overlay.visible = active and is_portrait_phone and not _landscape_dismissed
 
 

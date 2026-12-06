@@ -97,14 +97,25 @@ func _run_all() -> void:
 	touch_hud.call("set_kotak_active", false)
 	_assert(not bool(touch_hud.get("kotak_active")), "Kotak marquee toggle cleared cleanly")
 
-	# 4. Verify Portrait-to-Landscape prompt & dismiss
+	# 4. Verify Portrait-to-Landscape prompt, layer Z-order, stretched portrait & auto-reset
+	var land_layer: CanvasLayer = touch_hud.get_node_or_null("LandscapePromptLayer") as CanvasLayer
+	_assert(land_layer != null and land_layer.layer >= 100, "LandscapePromptLayer sits above HUD & modals (layer >= 100)")
 	touch_hud.set("_landscape_dismissed", false)
 	touch_hud.set_size(Vector2(540.0, 960.0))
 	touch_hud.call("_sync_landscape_prompt")
 	await _step_frames(1)
 	_assert(bool(touch_hud.call("is_landscape_prompt_visible")), "Portrait viewport triggers LandscapePromptOverlay")
+	touch_hud.set_size(Vector2(1280.0, 2770.0))
+	touch_hud.call("_sync_landscape_prompt")
+	await _step_frames(1)
+	_assert(bool(touch_hud.call("is_landscape_prompt_visible")), "Stretched mobile portrait viewport (1280x2770) triggers LandscapePromptOverlay")
 	touch_hud.call("dismiss_landscape_prompt")
 	_assert(not bool(touch_hud.call("is_landscape_prompt_visible")), "Dismissing LandscapePromptOverlay hides prompt cleanly")
+	touch_hud.set_size(Vector2(1280.0, 720.0))
+	touch_hud.call("_sync_landscape_prompt")
+	touch_hud.set_size(Vector2(1280.0, 2770.0))
+	touch_hud.call("_sync_landscape_prompt")
+	_assert(bool(touch_hud.call("is_landscape_prompt_visible")), "Rotating to Landscape resets dismiss state and re-prompts on return to Portrait")
 	touch_hud.set_size(Vector2(1280.0, 720.0))
 	touch_hud.call("_sync_landscape_prompt")
 
