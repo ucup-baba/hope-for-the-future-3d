@@ -19,7 +19,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_accum += delta
-	if _accum >= 0.10:
+	var interval: float = 0.22 if (GraphicsManager.current_preset in ["ultra_low", "low"]) else 0.10
+	if _accum >= interval:
 		_accum = 0.0
 		queue_redraw()
 

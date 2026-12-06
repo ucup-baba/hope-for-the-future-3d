@@ -38,7 +38,9 @@ const BORDER_MIST_SHADER: Shader = preload("res://assets/shaders/border_mist.gds
 
 var _blue_flower_mat: ShaderMaterial = null
 var _ground_mat: ShaderMaterial = null
+var _water_mat: ShaderMaterial = null
 var _mist_mats: Array[ShaderMaterial] = []
+var _inner_mist_nodes: Array[Node3D] = []
 var _foliage_chunks: Array[Dictionary] = []
 var _fireflies: GPUParticles3D = null
 var _build_plots: Array[BuildPlot] = []
@@ -212,6 +214,7 @@ func _build_pond() -> void:
 	water_mat.shader = WATER_SHADER
 	water_mat.set_shader_parameter("water_tex", TEX_WATER)
 	water_mat.set_shader_parameter("lake_center", Vector2(LAKE_CENTER.x, LAKE_CENTER.z))
+	_water_mat = water_mat
 	pond_mesh.material_override = water_mat
 	add_child(pond_mesh)
 
@@ -767,6 +770,14 @@ func apply_graphics_profile(cfg: Dictionary) -> void:
 		if not particles_ok:
 			_fireflies.emitting = false
 
+	if _water_mat != null:
+		_water_mat.set_shader_parameter("fast_water", 1.0 if bool(cfg.get("fast_water", false)) else 0.0)
+
+	var show_inner_mist: bool = bool(cfg.get("inner_mist", true))
+	for mn: Node3D in _inner_mist_nodes:
+		if mn != null and is_instance_valid(mn):
+			mn.visible = show_inner_mist
+
 
 func get_foliage_stats() -> Dictionary:
 	var vis_sum: int = 0
@@ -1038,13 +1049,15 @@ func _build_border_mist() -> void:
 	mist_root.name = "BorderMist"
 	add_child(mist_root)
 	_mist_mats.clear()
+	_inner_mist_nodes.clear()
 
 	# Inner soft mist veil + outer thick misty woodland horizon walls
 	var wall_rings: Array[Dictionary] = [
 		{"dist": PLAYABLE_EXTENT + 2.2, "len": 88.0, "height": 7.5, "y": 3.4, "op": 0.42},
 		{"dist": PLAYABLE_EXTENT + 8.5, "len": 110.0, "height": 12.0, "y": 5.4, "op": 0.80},
 	]
-	for ring: Dictionary in wall_rings:
+	for ring_idx: int in range(wall_rings.size()):
+		var ring: Dictionary = wall_rings[ring_idx]
 		var d: float = float(ring["dist"])
 		var mat := ShaderMaterial.new()
 		mat.shader = BORDER_MIST_SHADER
@@ -1067,6 +1080,8 @@ func _build_border_mist() -> void:
 			mi.rotation_degrees.y = float(sdef["rot_y"])
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mist_root.add_child(mi)
+			if ring_idx == 0:
+				_inner_mist_nodes.append(mi)
 
 	# Ground-hugging perimeter rolling mist sheets (UV.y = 0 faces inward toward grass)
 	var sheet_mat := ShaderMaterial.new()

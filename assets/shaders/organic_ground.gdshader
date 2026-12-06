@@ -66,32 +66,42 @@ void fragment() {
 	grass = mix(grass, grass_light.rgb, step(0.84, micro) * 0.45);
 
 	// Compact earth ring right under Central Bonfire + subtle gate thresholds so meadow stays lush
-	float wobble = (fbm(q * 0.45) - 0.5) * 1.1;
-	float r_center = length(q) + wobble * 0.45;
-	float center_dirt = (1.0 - smoothstep(1.0, 1.75, r_center)) * 0.72;
+	float dirt_mask = 0.0;
+	if (abs(q.x) < 10.5 && abs(q.y) < 10.5) {
+		float wobble = (fbm(q * 0.45) - 0.5) * 1.1;
+		float r_center = length(q) + wobble * 0.45;
+		float center_dirt = (1.0 - smoothstep(1.0, 1.75, r_center)) * 0.72;
 
-	float gate_zone_ns = smoothstep(5.8, 7.0, abs(q.y)) * (1.0 - smoothstep(8.2, 9.4, abs(q.y)));
-	float gate_zone_ew = smoothstep(5.8, 7.0, abs(q.x)) * (1.0 - smoothstep(8.2, 9.4, abs(q.x)));
-	float gate_ns = (1.0 - smoothstep(0.55, 1.35, abs(q.x) + wobble * 0.25)) * gate_zone_ns;
-	float gate_ew = (1.0 - smoothstep(0.55, 1.35, abs(q.y) + wobble * 0.25)) * gate_zone_ew;
-	float dirt_mask = clamp(max(center_dirt, max(gate_ns, gate_ew) * 0.24), 0.0, 1.0);
+		float gate_zone_ns = smoothstep(5.8, 7.0, abs(q.y)) * (1.0 - smoothstep(8.2, 9.4, abs(q.y)));
+		float gate_zone_ew = smoothstep(5.8, 7.0, abs(q.x)) * (1.0 - smoothstep(8.2, 9.4, abs(q.x)));
+		float gate_ns = (1.0 - smoothstep(0.55, 1.35, abs(q.x) + wobble * 0.25)) * gate_zone_ns;
+		float gate_ew = (1.0 - smoothstep(0.55, 1.35, abs(q.y) + wobble * 0.25)) * gate_zone_ew;
+		dirt_mask = clamp(max(center_dirt, max(gate_ns, gate_ew) * 0.24), 0.0, 1.0);
+	}
 
 	vec3 dirt = mix(dirt_dark.rgb, dirt_warm.rgb, smoothstep(0.3, 0.75, n + micro * 0.12));
 	vec3 ground_col = mix(grass, dirt, dirt_mask);
 
 	// Runehold-style stepped sandy shoreline & wet bed around the organic lake
-	float sd = lake_sdf(q, lake_center);
-	float dither = (micro - 0.5) * 0.18;
-	vec3 sand_col = mix(sand_light.rgb, sand_mid.rgb, step(0.48, micro + n * 0.3));
-	float shore_mask = 1.0 - step(1.05, sd + dither);
-	float wet_mask = 1.0 - step(-0.10, sd);
-	vec3 final_col = mix(ground_col, sand_col, shore_mask);
-	final_col = mix(final_col, sand_wet.rgb, wet_mask);
+	vec3 final_col = ground_col;
+	vec2 ld = q - lake_center;
+	if (dot(ld, ld) < 58.0) {
+		float sd = lake_sdf(q, lake_center);
+		float dither = (micro - 0.5) * 0.18;
+		vec3 sand_col = mix(sand_light.rgb, sand_mid.rgb, step(0.48, micro + n * 0.3));
+		float shore_mask = 1.0 - step(1.05, sd + dither);
+		float wet_mask = 1.0 - step(-0.10, sd);
+		final_col = mix(ground_col, sand_col, shore_mask);
+		final_col = mix(final_col, sand_wet.rgb, wet_mask);
+	}
 
 	// Soft dreamy perimeter mist dissolution beyond PLAYABLE_EXTENT
 	float edge_d = max(abs(world_pos.x), abs(world_pos.z));
-	float mist_wobble = (fbm(world_pos.xz * 0.085) - 0.5) * 3.6;
-	float mist_f = smoothstep(map_mist_start, map_mist_end, edge_d + mist_wobble);
+	float mist_f = 0.0;
+	if (edge_d > map_mist_start - 4.0) {
+		float mist_wobble = (fbm(world_pos.xz * 0.085) - 0.5) * 3.6;
+		mist_f = smoothstep(map_mist_start, map_mist_end, edge_d + mist_wobble);
+	}
 	final_col = mix(final_col, mist_color.rgb, clamp(mist_f * 0.96, 0.0, 1.0));
 
 	ALBEDO = final_col;

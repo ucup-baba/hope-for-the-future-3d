@@ -2144,20 +2144,39 @@ func _rebuild_graphics_modal() -> void:
 	graphics_vbox.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "UI, teks & ikon 3D tetap dirender 100% Native HD di semua preset."
+	sub.text = "Deteksi OS/Perangkat: %s  |  UI, teks & ikon 3D tetap 100%% Native HD." % GraphicsManager.get_device_summary()
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", Color(0.76, 0.84, 0.92))
 	graphics_vbox.add_child(sub)
 
-	var preset_row := HBoxContainer.new()
-	preset_row.add_theme_constant_override("separation", 8)
+	var auto_btn := Button.new()
+	auto_btn.custom_minimum_size = Vector2(0, 32)
+	auto_btn.focus_mode = Control.FOCUS_NONE
+	var auto_on: bool = GraphicsManager.auto_graphics
+	var auto_lbl: String = str((GraphicsManager.PRESETS.get(GraphicsManager.detected_os_preset, {}) as Dictionary).get("label", GraphicsManager.detected_os_preset))
+	auto_btn.text = "Auto Sesuaikan OS HP: " + ("ON (Rekomendasi: %s)" % auto_lbl if auto_on else "OFF (Manual)")
+	auto_btn.add_theme_font_size_override("font_size", 11)
+	var ast := StyleBoxFlat.new()
+	ast.bg_color = Color(0.08, 0.22, 0.14, 0.96) if auto_on else Color(0.08, 0.10, 0.14, 0.92)
+	ast.border_color = Color(0.42, 0.94, 0.62, 0.98) if auto_on else Color(0.45, 0.50, 0.58, 0.85)
+	ast.set_border_width_all(2 if auto_on else 1)
+	ast.set_corner_radius_all(4)
+	auto_btn.add_theme_stylebox_override("normal", ast)
+	auto_btn.add_theme_color_override("font_color", Color(0.72, 1.0, 0.80) if auto_on else Color(0.84, 0.88, 0.92))
+	auto_btn.pressed.connect(func() -> void: GraphicsManager.set_auto_graphics(not auto_on, true))
+	graphics_vbox.add_child(auto_btn)
+
+	var preset_row := GridContainer.new()
+	preset_row.columns = 2
+	preset_row.add_theme_constant_override("h_separation", 8)
+	preset_row.add_theme_constant_override("v_separation", 6)
 	graphics_vbox.add_child(preset_row)
-	for pid: String in ["low", "medium", "high"]:
+	for pid: String in ["ultra_low", "low", "medium", "high"]:
 		var pspec: Dictionary = GraphicsManager.PRESETS[pid] as Dictionary
 		var pbtn := Button.new()
 		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pbtn.custom_minimum_size = Vector2(0, 36)
+		pbtn.custom_minimum_size = Vector2(0, 34)
 		pbtn.focus_mode = Control.FOCUS_NONE
 		pbtn.text = str(pspec.get("label", pid.capitalize()))
 		pbtn.add_theme_font_size_override("font_size", 11)
@@ -2170,7 +2189,7 @@ func _rebuild_graphics_modal() -> void:
 		pbtn.add_theme_stylebox_override("normal", st)
 		pbtn.add_theme_color_override("font_color", Color(1.0, 0.92, 0.52) if is_cur else Color(0.88, 0.90, 0.94))
 		var pick_p: String = pid
-		pbtn.pressed.connect(func() -> void: GraphicsManager.apply_preset(pick_p, true))
+		pbtn.pressed.connect(func() -> void: GraphicsManager.apply_preset(pick_p, true, false))
 		preset_row.add_child(pbtn)
 
 	var fps_row := HBoxContainer.new()
@@ -2197,15 +2216,15 @@ func _rebuild_graphics_modal() -> void:
 	scale_row.add_theme_constant_override("separation", 8)
 	graphics_vbox.add_child(scale_row)
 	var sc_lbl := Label.new()
-	sc_lbl.text = "Resolusi 3D (UI tetap 100% HD):"
+	sc_lbl.text = "Resolusi 3D:"
 	sc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc_lbl.add_theme_font_size_override("font_size", 12)
 	scale_row.add_child(sc_lbl)
 	var cur_sc: float = float(cfg.get("scale", 1.0))
-	for sc_def: Array in [[0.78, "78% Hemat"], [0.88, "88% HD"], [1.0, "100% Native"]]:
+	for sc_def: Array in [[0.68, "68% Cepat"], [0.78, "78% Hemat"], [0.88, "88% HD"], [1.0, "100% Native"]]:
 		var sv: float = float(sc_def[0])
 		var sbtn := Button.new()
-		sbtn.custom_minimum_size = Vector2(88, 30)
+		sbtn.custom_minimum_size = Vector2(78, 30)
 		sbtn.focus_mode = Control.FOCUS_NONE
 		sbtn.text = str(sc_def[1])
 		sbtn.add_theme_font_size_override("font_size", 11)

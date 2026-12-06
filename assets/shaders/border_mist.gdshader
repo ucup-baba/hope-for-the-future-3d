@@ -27,9 +27,8 @@ float vnoise(vec2 p) {
 }
 
 float fbm2(vec2 p) {
-	float v = 0.58 * vnoise(p);
-	v += 0.28 * vnoise(p * 2.13 + vec2(3.7, 1.9));
-	v += 0.14 * vnoise(p * 4.31 - vec2(5.1, 2.3));
+	float v = 0.66 * vnoise(p);
+	v += 0.34 * vnoise(p * 2.13 + vec2(3.7, 1.9));
 	return v;
 }
 

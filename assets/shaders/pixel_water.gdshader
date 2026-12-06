@@ -8,6 +8,7 @@ uniform vec4 deep_color : source_color = vec4(0.23, 0.41, 0.37, 1.0);
 uniform vec4 caustic_color : source_color = vec4(0.58, 0.78, 0.69, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.93, 0.97, 0.98, 1.0);
 uniform vec4 seafoam_color : source_color = vec4(0.60, 0.78, 0.72, 1.0);
+uniform float fast_water : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -63,8 +64,11 @@ void vertex() {
 
 void fragment() {
 	vec2 q = floor(world_pos.xz * texel_density) / texel_density;
-	float sd = lake_sdf(q, lake_center);
 	vec2 rel = q - lake_center;
+	if (dot(rel, rel) > 46.0) {
+		discard;
+	}
+	float sd = lake_sdf(q, lake_center);
 	float ang = (length(rel) > 0.0001) ? atan(rel.y, rel.x) : 0.0;
 	float wave = sin(TIME * 2.0 + ang * 4.0) * 0.10;
 
@@ -77,12 +81,22 @@ void fragment() {
 	vec3 water_col = mix(shallow_color.rgb, deep_color.rgb, depth_t);
 	water_col = mix(water_col, deep_color.rgb * 0.86, step(0.72, bed_n) * 0.35);
 
-	// Pixelated Voronoi cellular caustics web + delicate secondary sparkle
-	vec2 vor = voronoi_caustics(q * 0.72 + vec2(TIME * 0.14, -TIME * 0.09));
-	float web_mask = 1.0 - step(0.095, vor.y);
-	float glint = 1.0 - step(0.085, vor.x);
-	float ripple_break = step(0.22, fract(q.x * 0.9 + q.y * 0.7 + bed_n * 0.35));
-	float caustic_amt = max(web_mask * ripple_break * 0.72, glint * 0.48);
+	// Pixelated caustics (fast 2-wave mode for low/mobile, full Voronoi for medium/high)
+	float web_mask = 0.0;
+	float caustic_amt = 0.0;
+	if (fast_water > 0.5) {
+		float r1 = sin(q.x * 1.85 + TIME * 1.45) * cos(q.y * 1.75 - TIME * 1.15);
+		float r2 = sin((q.x + q.y) * 2.2 - TIME * 1.30);
+		web_mask = step(0.55, r1 + 0.35 * r2);
+		float glint = step(0.76, bed_n * 0.55 + r1 * 0.5);
+		caustic_amt = max(web_mask * 0.45, glint * 0.42);
+	} else {
+		vec2 vor = voronoi_caustics(q * 0.72 + vec2(TIME * 0.14, -TIME * 0.09));
+		web_mask = 1.0 - step(0.095, vor.y);
+		float glint = 1.0 - step(0.085, vor.x);
+		float ripple_break = step(0.22, fract(q.x * 0.9 + q.y * 0.7 + bed_n * 0.35));
+		caustic_amt = max(web_mask * ripple_break * 0.72, glint * 0.48);
+	}
 	water_col = mix(water_col, caustic_color.rgb, caustic_amt);
 
 	// Crisp white shoreline foam + 1-texel inner seafoam highlight

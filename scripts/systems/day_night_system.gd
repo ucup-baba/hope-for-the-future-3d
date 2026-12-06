@@ -107,6 +107,7 @@ var _announced_initial: bool = false
 var _transition_active: bool = false
 var _transition_remaining: float = 0.0
 var _transition_speed: float = 0.0
+var _atmo_accum: float = 0.0
 
 
 static func sample_atmosphere(t_raw: float) -> Dictionary:
@@ -252,9 +253,13 @@ func _process(delta: float) -> void:
 				normalized_time -= 1.0
 				day_number += 1
 
+	var prev_phase: String = current_phase
 	_evaluate_phase()
-	_apply_atmosphere()
-	EventBus.time_of_day_updated.emit(normalized_time, current_phase, day_number)
+	_atmo_accum += delta
+	if _transition_active or current_phase != prev_phase or _atmo_accum >= 0.08:
+		_atmo_accum = 0.0
+		_apply_atmosphere()
+		EventBus.time_of_day_updated.emit(normalized_time, current_phase, day_number)
 
 
 func skip_to_next_phase() -> void:

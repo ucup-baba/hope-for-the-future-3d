@@ -61,6 +61,46 @@ func _run_all() -> void:
 	gfx_mgr.call("set_touch_mode", "joystick", true)
 	_assert(str(gfx_mgr.get("touch_mode")) == "joystick", "GraphicsManager switched back to joystick mode cleanly")
 
+	# 1b. OS/Hardware auto-tier classification & auto_graphics persistence
+	_assert(
+		str(gfx_mgr.call("classify_device_tier", {"os": "android", "is_mobile": true, "cores": 4, "mem_gb": 3.0, "gpu": "Mali-G52"})) == "ultra_low",
+		"Budget Android (3GB, 4 core) classifies as ultra_low"
+	)
+	_assert(
+		str(gfx_mgr.call("classify_device_tier", {"os": "android", "is_mobile": true, "cores": 8, "mem_gb": 4.0, "gpu": "Mali-G57"})) == "low",
+		"Mid Android Web (4GB, Mali-G57) classifies as low"
+	)
+	_assert(
+		str(gfx_mgr.call("classify_device_tier", {"os": "android", "is_mobile": true, "cores": 8, "mem_gb": 12.0, "gpu": "Adreno (TM) 740"})) == "medium",
+		"Flagship Android (12GB, 8 core, Adreno 740) classifies as medium"
+	)
+	_assert(
+		str(gfx_mgr.call("classify_device_tier", {"os": "ios", "is_mobile": true, "cores": 6, "mem_gb": 0.0, "gpu": "Apple GPU"})) == "medium",
+		"iOS Web (6 core, Apple GPU) classifies as medium"
+	)
+	_assert(
+		str(gfx_mgr.call("classify_device_tier", {"os": "desktop", "is_mobile": false, "cores": 8, "mem_gb": 16.0, "gpu": "NVIDIA"})) == "high",
+		"Desktop classifies as high"
+	)
+
+	gfx_mgr.call("set_auto_graphics", false, true)
+	gfx_mgr.call("save_settings")
+	var cfg_auto_off := ConfigFile.new()
+	cfg_auto_off.load("user://graphics_settings.cfg")
+	_assert(
+		not bool(cfg_auto_off.get_value("graphics", "auto_graphics", true)),
+		"Manual override persisted auto_graphics = false"
+	)
+	gfx_mgr.call("set_auto_graphics", true, true)
+	gfx_mgr.call("save_settings")
+	var cfg_auto_on := ConfigFile.new()
+	cfg_auto_on.load("user://graphics_settings.cfg")
+	_assert(
+		bool(cfg_auto_on.get_value("graphics", "auto_graphics", false))
+		and str(gfx_mgr.get("current_preset")) == str(gfx_mgr.get("detected_os_preset")),
+		"Re-enabling auto_graphics persists true and restores detected_os_preset"
+	)
+
 	# 2. Load Main scene cleanly (never reference autoload-dependent class_names statically in --script!)
 	var main_packed: PackedScene = load("res://scenes/main/main.tscn") as PackedScene
 	var main_scene: Node = main_packed.instantiate()
@@ -224,9 +264,37 @@ func _run_all() -> void:
 		_assert(str(fm.get("phase")) == "reeling", "InputEventScreenTouch during bite triggered reeling phase")
 		fm.call("cancel_fishing")
 
+	# 9. Verify ultra_low preset limits & MobileTouchHUD zero idle style churn
+	var wb: Node = main_scene.get_node_or_null("WorldBuilder")
+	if wb != null:
+		gfx_mgr.call("apply_preset", "low", false, true)
+		await _step_frames(2)
+		var f_low: int = int((wb.call("get_foliage_stats") as Dictionary).get("visible_cards", 0))
+		gfx_mgr.call("apply_preset", "ultra_low", false, true)
+		await _step_frames(2)
+		var f_ulow: int = int((wb.call("get_foliage_stats") as Dictionary).get("visible_cards", 0))
+		var u_cfg: Dictionary = gfx_mgr.call("get_current_config") as Dictionary
+		_assert(
+			not bool(u_cfg.get("shadows", true))
+			and f_ulow < f_low
+			and int(gfx_mgr.get("active_omni_count")) <= 1,
+			"ultra_low preset disables shadows, trims foliage (%d < %d) & caps OmniLights <= 1" % [f_ulow, f_low]
+		)
+
+	gfx_mgr.call("set_touch_visibility", "on", false)
+	await _step_frames(2)
+	var pre_style_cnt: int = int(touch_hud.get("_style_refresh_count"))
+	touch_hud.call("_process", 0.30)
+	touch_hud.call("_process", 0.30)
+	_assert(
+		int(touch_hud.get("_style_refresh_count")) == pre_style_cnt,
+		"MobileTouchHUD._process performs zero style rebuilds while button states are unchanged"
+	)
+
 	# Restore clean defaults in user://
 	gfx_mgr.call("set_touch_visibility", "auto", true)
 	gfx_mgr.call("set_touch_mode", "joystick", true)
+	gfx_mgr.call("set_auto_graphics", true, true)
 	gfx_mgr.call("save_settings")
 
 	if _failures > 0:

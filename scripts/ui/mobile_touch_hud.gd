@@ -57,6 +57,17 @@ var _action_rects: Dictionary = {} # action_id -> Rect2 local to _action_pad (or
 var _blocking_chrome: Array = []
 var _blocking_modals: Array = []
 
+var _kotak_style_off: StyleBoxFlat = null
+var _kotak_style_on: StyleBoxFlat = null
+var _hero_cam_style_off: StyleBoxFlat = null
+var _hero_cam_style_on: StyleBoxFlat = null
+var _last_kotak_visual: int = -1
+var _last_panned_visual: int = -1
+var _util_poll_accum: float = 0.0
+var _cd_redraw_accum: float = 0.0
+var _had_active_cd: bool = false
+var _style_refresh_count: int = 0
+
 
 func _ready() -> void:
 	name = "MobileTouchHUD"
@@ -308,32 +319,47 @@ func _build_ui() -> void:
 	vb.add_child(cont_btn)
 
 
+func _make_util_style(border_col: Color, bg_col: Color) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = bg_col
+	st.border_color = border_col
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(5)
+	st.set_content_margin_all(4)
+	return st
+
+
 func _make_util_button(txt: String, col: Color, min_sz: Vector2) -> Button:
 	var btn := Button.new()
 	btn.text = txt
 	btn.custom_minimum_size = min_sz
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_font_size_override("font_size", 12)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.06, 0.08, 0.13, 0.92)
-	st.border_color = col
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(5)
-	st.set_content_margin_all(4)
-	btn.add_theme_stylebox_override("normal", st)
+	btn.add_theme_stylebox_override("normal", _make_util_style(col, Color(0.06, 0.08, 0.13, 0.92)))
 	btn.add_theme_color_override("font_color", col)
 	return btn
 
 
-func _refresh_util_button_styles() -> void:
+func _ensure_util_styles() -> void:
+	if _kotak_style_off == null:
+		_kotak_style_off = _make_util_style(Color(0.82, 0.72, 0.42), Color(0.06, 0.08, 0.13, 0.92))
+		_kotak_style_on = _make_util_style(Color(1.0, 0.86, 0.28), Color(0.24, 0.18, 0.06, 0.96))
+	if _hero_cam_style_off == null:
+		_hero_cam_style_off = _make_util_style(Color(0.70, 0.82, 0.92), Color(0.06, 0.08, 0.13, 0.92))
+		_hero_cam_style_on = _make_util_style(Color(0.36, 0.96, 1.0), Color(0.08, 0.20, 0.28, 0.96))
+
+
+func _refresh_util_button_styles(force: bool = false) -> void:
+	_ensure_util_styles()
 	if _kotak_btn != null:
-		var k_col: Color = Color(1.0, 0.86, 0.28) if kotak_active else Color(0.82, 0.72, 0.42)
-		var st := _kotak_btn.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
-		st.bg_color = Color(0.24, 0.18, 0.06, 0.96) if kotak_active else Color(0.06, 0.08, 0.13, 0.92)
-		st.border_color = k_col
-		_kotak_btn.add_theme_stylebox_override("normal", st)
-		_kotak_btn.add_theme_color_override("font_color", k_col)
-		_kotak_btn.text = "Kotak [ON]" if kotak_active else "Kotak"
+		var next_k: int = 1 if kotak_active else 0
+		if force or next_k != _last_kotak_visual:
+			_last_kotak_visual = next_k
+			_style_refresh_count += 1
+			var k_col: Color = Color(1.0, 0.86, 0.28) if kotak_active else Color(0.82, 0.72, 0.42)
+			_kotak_btn.add_theme_stylebox_override("normal", _kotak_style_on if kotak_active else _kotak_style_off)
+			_kotak_btn.add_theme_color_override("font_color", k_col)
+			_kotak_btn.text = "Kotak [ON]" if kotak_active else "Kotak"
 
 	if _hero_cam_btn != null:
 		var panned: bool = false
@@ -341,12 +367,13 @@ func _refresh_util_button_styles() -> void:
 		var cam_rig: IsoCamera = cam.get_parent() as IsoCamera if cam != null else null
 		if cam_rig != null:
 			panned = cam_rig.is_panned_away()
-		var h_col: Color = Color(0.36, 0.96, 1.0) if panned else Color(0.70, 0.82, 0.92)
-		var st2 := _hero_cam_btn.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
-		st2.bg_color = Color(0.08, 0.20, 0.28, 0.96) if panned else Color(0.06, 0.08, 0.13, 0.92)
-		st2.border_color = h_col
-		_hero_cam_btn.add_theme_stylebox_override("normal", st2)
-		_hero_cam_btn.add_theme_color_override("font_color", h_col)
+		var next_p: int = 1 if panned else 0
+		if force or next_p != _last_panned_visual:
+			_last_panned_visual = next_p
+			_style_refresh_count += 1
+			var h_col: Color = Color(0.36, 0.96, 1.0) if panned else Color(0.70, 0.82, 0.92)
+			_hero_cam_btn.add_theme_stylebox_override("normal", _hero_cam_style_on if panned else _hero_cam_style_off)
+			_hero_cam_btn.add_theme_color_override("font_color", h_col)
 
 
 func set_kotak_active(active: bool) -> void:
@@ -449,7 +476,10 @@ func _process(delta: float) -> void:
 	if not GraphicsManager.is_touch_ui_active():
 		return
 	if _util_bar != null and _util_bar.visible:
-		_refresh_util_button_styles()
+		_util_poll_accum += delta
+		if _util_poll_accum >= 0.25:
+			_util_poll_accum = 0.0
+			_refresh_util_button_styles(false)
 
 	# Update 0.35s hold-to-marquee timer in tapPintar mode
 	if _map_hold_eligible and not _map_moved and not _map_marquee_active and not _map_pinch_active and _map_touches.size() == 1:
@@ -464,8 +494,19 @@ func _process(delta: float) -> void:
 				Input.vibrate_handheld(18)
 			EventBus.status_banner_requested.emit("Kotak Seleksi Aktif — Geser untuk pilih pasukan", Color(0.45, 0.96, 0.62))
 
-	if (_action_pad != null and _action_pad.visible) or (_interact_pad != null and _interact_pad.visible):
-		queue_redraw_pads()
+	var any_cd: bool = (_dash_cd > 0.05) or (_skill_cds[0] > 0.05) or (_skill_cds[1] > 0.05) or (_skill_cds[2] > 0.05)
+	if any_cd:
+		_had_active_cd = true
+		_cd_redraw_accum += delta
+		if _cd_redraw_accum >= 0.10:
+			_cd_redraw_accum = 0.0
+			if _action_pad != null and _action_pad.visible:
+				_action_pad.queue_redraw()
+	elif _had_active_cd:
+		_had_active_cd = false
+		_cd_redraw_accum = 0.0
+		if _action_pad != null and _action_pad.visible:
+			_action_pad.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
